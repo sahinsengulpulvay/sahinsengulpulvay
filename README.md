@@ -71,15 +71,19 @@ Pulvay is an independent social gaming platform designed to help players discove
 
 ---
 
-## GitHub Statistics
+
+## Contribution Activity
 
 <div align="center">
 
-<img src="https://github-readme-stats.vercel.app/api?username=sahinsengulpulvay&show_icons=true&theme=dark&title_color=FF7900&icon_color=FF7900&hide_border=true" alt="GitHub statistics" width="48%">
-
-<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=sahinsengulpulvay&layout=compact&theme=dark&title_color=FF7900&hide_border=true" alt="Public repository languages" width="40%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sahinsengulpulvay/sahinsengulpulvay/output/snake-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/sahinsengulpulvay/sahinsengulpulvay/output/snake.svg">
+  <img alt="GitHub Contribution Snake" src="https://raw.githubusercontent.com/sahinsengulpulvay/sahinsengulpulvay/output/snake.svg">
+</picture>
 
 </div>
+
 
 ---
 
