@@ -1,10 +1,10 @@
 
-name: Pulvay Contribution Snake
+name: Pulvay Infinite Snake
 
 on:
-  schedule:
-    - cron: "17 3 * * *"
   workflow_dispatch:
+  schedule:
+    - cron: "25 3 * * *"
 
 permissions:
   contents: write
@@ -12,21 +12,172 @@ permissions:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-
     steps:
-      - name: Generate Contribution Snake
-        uses: Platane/snk/svg-only@v3
-        with:
-          github_user_name: sahinsengulpulvay
-          outputs: |
-            dist/snake.svg?color_snake=orange
-            dist/snake-dark.svg?palette=github-dark&color_snake=orange
+      - name: Create infinite snake animation
+        run: |
+          mkdir -p dist
+          python3 - <<'PY'
+          from pathlib import Path
 
-      - name: Publish Animation
+          frames = []
+          W, H = 24, 10
+          CELL = 24
+
+          path = (
+              [(x, 3) for x in range(4, 9)]
+              + [(8, y) for y in range(4, 8)]
+              + [(x, 7) for x in range(7, 2, -1)]
+              + [(3, y) for y in range(6, 3, -1)]
+              + [(x, 4) for x in range(4, 7)]
+              + [(6, 3)]
+          )
+
+          food_steps = [
+              i for i in range(20)
+              if i not in (2, 5, 8, 11)
+          ]
+
+          for episode in range(3):
+              def transform(p):
+                  x, y = p
+                  if episode == 1:
+                      return (20-x, 9-y)
+                  if episode == 2:
+                      return (x+10, y-2)
+                  return (x, y)
+
+              body = [transform(p) for p in
+                      [(3, 3), (2, 3), (1, 3)]]
+              route = list(map(transform, path))
+              foods = [route[i] for i in food_steps]
+              score = 0
+
+              frames.append(
+                  (body[:], foods[0], score, False)
+              )
+
+              for new_head in route:
+                  eating = bool(
+                      foods and new_head == foods[0]
+                  )
+
+                  occupied = body if eating else body[:-1]
+
+                  if new_head in occupied:
+                      for _ in range(8):
+                          frames.append(
+                              (body[:], None, score, True)
+                          )
+                      break
+
+                  body.insert(0, new_head)
+
+                  if eating:
+                      foods.pop(0)
+                      score += 1
+                  else:
+                      body.pop()
+
+                  frames.append(
+                      (body[:], foods[0] if foods else None,
+                       score, False)
+                  )
+
+          duration = len(frames) * 0.19
+
+          svg = [
+              '<svg xmlns="http://www.w3.org/2000/svg" '
+              'viewBox="0 0 640 340">',
+              '<rect width="640" height="340" rx="20" '
+              'fill="#15191f"/>',
+              '<text x="32" y="32" fill="#FF7900" '
+              'font-size="19" font-family="sans-serif" '
+              'font-weight="bold">PULVAY SNAKE</text>'
+          ]
+
+          for y in range(H):
+              for x in range(W):
+                  svg.append(
+                      f'<rect x="{32+x*CELL}" '
+                      f'y="{52+y*CELL}" width="21" '
+                      f'height="21" rx="4" fill="#272C32"/>'
+                  )
+
+          total = len(frames)
+
+          for i, (snake, food, score, dead) in enumerate(frames):
+              start = i / total
+              end = (i+1) / total
+
+              if i == 0:
+                  values = "1;0;0"
+                  times = f"0;{end};1"
+              elif i == total-1:
+                  values = "0;1;1"
+                  times = f"0;{start};1"
+              else:
+                  values = "0;1;0;0"
+                  times = f"0;{start};{end};1"
+
+              svg.append('<g opacity="0">')
+
+              svg.append(
+                  f'<animate attributeName="opacity" '
+                  f'values="{values}" keyTimes="{times}" '
+                  f'calcMode="discrete" dur="{duration}s" '
+                  f'repeatCount="indefinite"/>'
+              )
+
+              if food:
+                  x, y = food
+                  svg.append(
+                      f'<circle cx="{42+x*CELL}" '
+                      f'cy="{62+y*CELL}" r="7" '
+                      f'fill="#ffffff"/>'
+                  )
+
+              for j, (x, y) in enumerate(snake):
+                  color = (
+                      "#FFD080" if j == 0 else "#FF7900"
+                  )
+                  if dead:
+                      color = "#C0392B"
+
+                  svg.append(
+                      f'<rect x="{32+x*CELL}" '
+                      f'y="{52+y*CELL}" width="21" '
+                      f'height="21" rx="5" fill="{color}"/>'
+                  )
+
+              svg.append(
+                  f'<text x="32" y="320" fill="#ffffff" '
+                  f'font-size="14" font-family="monospace">'
+                  f'SCORE: {score:02d}  |  LENGTH: {len(snake):02d}'
+                  '</text>'
+              )
+
+              if dead:
+                  svg.append(
+                      '<rect x="195" y="132" width="250" '
+                      'height="60" rx="12" fill="#101318"/>'
+                      '<text x="320" y="168" '
+                      'text-anchor="middle" fill="#FF7900" '
+                      'font-size="22" font-family="monospace">'
+                      'GAME OVER</text>'
+                  )
+
+              svg.append('</g>')
+
+          svg.append('</svg>')
+          Path("dist/snake-game.svg").write_text(
+              "\n".join(svg), encoding="utf-8"
+          )
+          PY
+
+      - name: Publish snake game
         uses: crazy-max/ghaction-github-pages@v3.1.0
         with:
-          target_branch: output
+          target_branch: snake-game
           build_dir: dist
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
