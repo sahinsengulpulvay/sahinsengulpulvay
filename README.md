@@ -72,17 +72,15 @@ Pulvay is an independent social gaming platform designed to help players discove
 ---
 
 
-## Contribution Activity
+
+## PulvayFun
 
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sahinsengulpulvay/sahinsengulpulvay/output/snake-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/sahinsengulpulvay/sahinsengulpulvay/output/snake.svg">
-  <img alt="GitHub Contribution Snake" src="https://raw.githubusercontent.com/sahinsengulpulvay/sahinsengulpulvay/output/snake.svg">
-</picture>
+<img src="https://raw.githubusercontent.com/sahinsengulpulvay/sahinsengulpulvay/snake-game/snake-game.svg" alt="Pulvay Infinite Snake" width="100%">
 
 </div>
+
 
 
 ---
